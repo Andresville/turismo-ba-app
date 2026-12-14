@@ -394,3 +394,33 @@ promocional, palabras clave equivalentes en inglés y portugués, ya
 redactados en esta misma conversación). Las capturas de pantalla no hace
 falta rehacerlas por idioma, Apple permite reusar las mismas.
 
+
+
+---
+
+11. PENDIENTE PRÓXIMO RELEASE: subir versión de iOS + actualización automática
+
+a) Versión de iOS (OBLIGATORIO antes de cada build de iOS)
+Antes de correr `eas build` para iOS, subir "version" en app.json
+(hoy está en 1.0.1 → la próxima es 1.0.2). Apple rechaza cualquier build
+que repita el número de una versión ya aprobada: el 1 dic el build
+1.0.0 (5) quedó "Fallido" en TestFlight por eso y hubo que rehacerlo
+como 1.0.1. En Android no hace falta (el versionCode sube solo con
+autoIncrement en eas.json).
+
+b) Actualización automática (evaluar e implementar)
+Hoy la app no tiene OTA: cada arreglo, aunque sea de una línea de JS,
+necesita build + revisión de las tiendas, y después depende de que el
+teléfono de cada usuario actualice solo (puede tardar días; quien tenga
+las actualizaciones automáticas desactivadas se queda con la versión
+vieja). Pasó con el arreglo de rutas a pie del 1 dic (OpenRouteService
+cambió de dominio a api.heigit.org).
+Opciones:
+  - expo-updates (EAS Update): los cambios de JS llegan al abrir la app,
+    sin pasar por las tiendas. Hay que agregarlo en un build nuevo
+    (runtimeVersion en app.json); a partir de ahí, `eas update`. Los
+    cambios nativos siguen necesitando build.
+  - Aviso de "hay una actualización disponible" dentro de la app
+    (comparar versión con la de la tienda; en Android existe la API
+    In-App Updates de Google Play), opcional u obligatorio.
+Se pueden combinar: OTA para JS + aviso para cambios nativos.
