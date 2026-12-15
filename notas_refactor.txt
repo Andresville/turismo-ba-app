@@ -424,3 +424,40 @@ Opciones:
     (comparar versión con la de la tienda; en Android existe la API
     In-App Updates de Google Play), opcional u obligatorio.
 Se pueden combinar: OTA para JS + aviso para cambios nativos.
+
+---
+
+12. UX: la pantalla de restaurantes es una lista sin filtros ni orden por cercanía
+
+Dónde: src/app/restaurantes.tsx (lista) — tomar como modelo src/app/inicio.tsx
+(lugaresMostrados: chips de categoría + búsqueda + orden por distancia).
+
+Qué pasa: restaurantes.tsx trae todos los registros de Supabase y los
+muestra en el orden en que vienen, sin ningún filtro ni orden. No hay forma
+de elegir qué tipo de restaurante buscar (Michelin, bodegón, parrilla,
+café, pizzería...) ni de ver cuál queda más cerca, aunque la app ya conoce
+la ubicación del usuario (useLocation, LocationContext) y cada restaurante
+ya tiene lat/lng (columnas generadas desde `posicion`).
+
+Idea:
+- Chips de tipo arriba de la lista, agrupando `reconocimiento` por familia
+  (Michelin / Bodegón / Parrilla / Café-Confitería / Pizzería), mismo
+  patrón visual que las categorías de inicio.tsx.
+- Ordenar por cercanía por defecto cuando hay ubicación (mismo
+  calcularDistancia que usa inicio.tsx) y mostrar la distancia en la
+  tarjeta ("a 450 m"). Sin ubicación, orden alfabético.
+- Opcional: buscador por nombre (normalizeForSearch, ya existe en utils/text).
+
+Datos: [UNIFICADO 14 dic en Supabase] `reconocimiento` es texto libre y
+tenía variantes ("Bodegon historico", "Bodegón e Histórico", "Bodegón
+Tradicional", "Estrella Michelin"). Quedó en 7 valores: "1 Estrella
+Michelin", "2 Estrellas Michelin", "Bodegón Histórico", "Café Notable e
+Histórico", "Confitería Histórica", "Parrilla Reconocida", "Pizzería
+Histórica". Al cargar restaurantes nuevos, usar uno de esos valores.
+Para filtrar por tipo conviene agrupar por palabra clave (como ya hacen
+getReconocimientoLabel/Colors con "michelin" y "bodegon") o, mejor, agregar
+una columna `tipo` (enum) en Supabase para que no vuelvan a aparecer
+variantes.
+
+Requiere build (cambio de código JS): va en el próximo release junto con
+los puntos 4 y 11.
